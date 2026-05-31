@@ -189,15 +189,6 @@
       display: flex; align-items: center; gap: 7px; color: var(--muted);
     }
 
-    /* FACT ROWS */
-    .fact-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 12px; border-radius: var(--radius); margin-bottom: 7px;
-      font-size: 13px; gap: 10px;
-    }
-    .fact-row:last-child { margin-bottom: 0; }
-    .fact-row.ok  { background: var(--green-bg); border: 1px solid var(--green-bd); }
-    .fact-row.neu { background: var(--bg);       border: 1px solid var(--border); }
     .fl { display: flex; align-items: center; gap: 7px; color: var(--muted); flex-shrink: 0; }
     .fv-ok  { font-weight: 500; color: var(--green-txt); text-align: right; }
     .fv-neu { font-weight: 500; color: var(--text);      text-align: right; }
@@ -436,6 +427,75 @@
       transition: background 0.15s;
     }
     .patreon-big:hover { background: #e0333e; }
+
+    /* FLOOR TABS */
+    .floor-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+    .ftab {
+      padding:6px 14px; border-radius:20px; font-size:12px; font-weight:500;
+      border:1px solid var(--border2); background:transparent; cursor:pointer;
+      color:var(--muted); font-family:inherit; transition:all 0.15s;
+    }
+    .ftab:hover { background:var(--bg); }
+    .ftab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .ftab.all    { background:var(--surface); }
+
+    /* FLOOR BREAKDOWN */
+    .floor-breakdown { margin-bottom:14px; }
+    .floor-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 13px; border-radius:var(--radius); border:1px solid var(--border);
+      background:var(--bg); margin-bottom:6px; cursor:pointer; transition:background 0.15s;
+    }
+    .floor-row:hover { background:var(--surface); }
+    .floor-row-left { display:flex; align-items:center; gap:10px; }
+    .floor-badge {
+      font-size:12px; font-weight:500; background:var(--surface);
+      border:1px solid var(--border2); border-radius:var(--radius);
+      padding:3px 10px; color:var(--text); min-width:52px; text-align:center;
+    }
+    .floor-meta { font-size:12px; color:var(--muted); }
+    .floor-chips { display:flex; gap:5px; flex-wrap:wrap; }
+    .fchip {
+      font-size:11px; padding:2px 8px; border-radius:10px; border:1px solid;
+    }
+    .fchip.ok   { background:var(--green-bg); color:var(--green-txt); border-color:var(--green-bd); }
+    .fchip.warn { background:var(--amber-bg); color:var(--amber-txt); border-color:var(--amber-bd); }
+    .fchip.bad  { background:var(--red-bg);   color:var(--red-txt);   border-color:var(--red-bd); }
+    .floor-filter-note {
+      font-size:12px; color:var(--blue-txt); background:var(--blue-bg);
+      border:1px solid var(--blue-bd); border-radius:var(--radius);
+      padding:8px 13px; margin-bottom:12px; display:none; align-items:center; gap:6px;
+    }
+    .floor-filter-note.show { display:flex; }
+
+    /* AUTOCOMPLETE */
+    .search-container { position: relative; flex: 1; display: flex; }
+    .autocomplete-dropdown {
+      position: absolute; top: calc(100% + 6px); left: -44px;
+      right: -90px; background: var(--surface);
+      border: 1px solid var(--border2); border-radius: var(--radius-lg);
+      overflow: hidden; z-index: 100; display: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .autocomplete-dropdown.show { display: block; }
+    .ac-item {
+      padding: 11px 16px; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); transition: background 0.1s;
+      color: var(--text);
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.focused { background: var(--bg); }
+    .ac-item .ac-icon { color: var(--hint); font-size: 15px; flex-shrink: 0; }
+    .ac-item .ac-addr { flex: 1; }
+    .ac-item .ac-badge {
+      font-size: 11px; background: var(--blue-bg); color: var(--blue-txt);
+      border: 1px solid var(--blue-bd); padding: 2px 7px; border-radius: 10px;
+      white-space: nowrap;
+    }
+    .ac-empty {
+      padding: 14px 16px; font-size: 13px; color: var(--hint); text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -468,7 +528,11 @@
   <p>不顯示星級，只呈現可查核的事實統計<br>讓下一位租客少後悔一次</p>
   <div class="search-wrap">
     <div class="s-icon"><i class="ti ti-map-pin"></i></div>
-    <input type="text" id="searchInput" placeholder="輸入地址，例如：新北市三重區文化路一段88號" />
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="輸入地址，例如：新北市三重區文化路一段88號"
+             autocomplete="off" />
+      <div class="autocomplete-dropdown" id="acDropdown"></div>
+    </div>
     <button class="sbtn" id="searchBtn" onclick="doSearch()">查核</button>
   </div>
   <div class="tpills">
@@ -498,37 +562,28 @@
   <div class="addr-bar" id="addrBar" style="display:none">
     <div class="addr-main" id="dispAddr">—</div>
     <div class="addr-hint">若為公寓，回報時請自行標注幾樓幾室</div>
-    <div class="addr-meta" id="addrMeta"></div>
     <div class="report-row" id="reportBadges"></div>
   </div>
 
   <!-- Public data -->
-  <div id="publicSection" style="display:none">
-    <div class="sec-label">公開事實查核</div>
+
+  <!-- Floor breakdown -->
+  <div id="floorSection" style="display:none">
+    <div class="sec-label">樓層 / 單位分佈</div>
     <div class="card">
-      <div class="card-title"><i class="ti ti-database"></i> 基本資訊與公開資料</div>
-      <div id="publicFacts"></div>
-      <div style="font-size:11px;color:var(--hint);margin-top:10px;line-height:1.5">
-        <i class="ti ti-info-circle"></i> 屋齡來自建物謄本登記年份；淹水資料來自各縣市政府。資料可能有誤差，以現場查核為準。
+      <div class="card-title"><i class="ti ti-stairs"></i> 按樓層查看</div>
+      <div class="floor-filter-note" id="floorFilterNote">
+        <i class="ti ti-filter"></i>
+        <span id="floorFilterText">顯示全棟統計</span>
+        <button onclick="clearFloorFilter()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:12px;color:var(--blue-txt);font-family:inherit;text-decoration:underline">清除篩選</button>
+      </div>
+      <div class="floor-breakdown" id="floorBreakdown"></div>
+      <div style="font-size:11px;color:var(--hint);margin-top:4px">
+        <i class="ti ti-info-circle"></i> 點擊樓層可只顯示該樓層的統計資料
       </div>
     </div>
-    <div class="card">
-      <div class="card-title"><i class="ti ti-receipt-2"></i> 租金行情（前往外部平台查詢）</div>
-      <div style="font-size:12px;color:var(--hint);margin-bottom:10px">本平台不儲存房仲資料，請前往各平台查詢最新租金。</div>
-      <a class="ext-row" href="https://rent.sinyi.com.tw/" target="_blank">
-        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#C41E3A"></div><div><div style="font-weight:500;font-size:13px">信義房屋・租屋</div><div style="font-size:11px;color:var(--hint)">rent.sinyi.com.tw</div></div></div>
-        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
-      </a>
-      <a class="ext-row" href="https://www.yungching.com.tw/rent" target="_blank">
-        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#E8890C"></div><div><div style="font-weight:500;font-size:13px">永慶房屋・租屋</div><div style="font-size:11px;color:var(--hint)">yungching.com.tw/rent</div></div></div>
-        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
-      </a>
-      <a class="ext-row" href="https://www.591.com.tw/" target="_blank">
-        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#2563eb"></div><div><div style="font-weight:500;font-size:13px">591 租屋網</div><div style="font-size:11px;color:var(--hint)">591.com.tw</div></div></div>
-        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
-      </a>
-    </div>
   </div>
+
 
   <!-- Stats section -->
   <div id="statsSection" style="display:none">
@@ -858,44 +913,75 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+// ── Parse address + optional floor from input ───────────────
+// e.g. "文化路88號 3樓" → { base: "文化路88號", floor: "3樓" }
+function parseInput(raw) {
+  const floorPattern = /\s*(\d+[fF樓][-\d室]*)$/;
+  const match = raw.match(floorPattern);
+  if (match) {
+    return { base: raw.replace(floorPattern, '').trim(), floor: match[1] };
+  }
+  return { base: raw.trim(), floor: null };
+}
+
+// ── State for floor filter ───────────────────────────────────
+let currentFloorFilter = null;
+let allFloorReports = [];
+
 // ── Search ───────────────────────────────────────────────────
 window.doSearch = async function() {
   const raw = document.getElementById('searchInput').value.trim();
   if (!raw) return;
-  currentAddress = raw;
+
+  const { base, floor } = parseInput(raw);
+  currentAddress = base;
+  currentFloorFilter = floor;
 
   const dash = document.getElementById('dashboard');
   dash.style.display = 'block';
   dash.scrollIntoView({ behavior: 'smooth' });
 
-  // Show loading, hide others
-  document.getElementById('loadingState').style.display = 'block';
-  document.getElementById('emptyState').style.display   = 'none';
-  document.getElementById('addrBar').style.display      = 'none';
-  document.getElementById('publicSection').style.display= 'none';
-  document.getElementById('statsSection').style.display = 'none';
+  document.getElementById('loadingState').style.display  = 'block';
+  document.getElementById('emptyState').style.display    = 'none';
+  document.getElementById('addrBar').style.display       = 'none';
+  document.getElementById('floorSection').style.display  = 'none';
+  document.getElementById('statsSection').style.display  = 'none';
 
   try {
-    const { data, error } = await sb
+    // Fetch aggregated stats (whole building)
+    const { data: stats, error: statsErr } = await sb
       .from('address_report_stats')
       .select('*')
-      .eq('normalized_address', raw)
+      .eq('normalized_address', base)
       .maybeSingle();
+
+    if (statsErr) throw statsErr;
+
+    // Fetch individual reports to build floor breakdown
+    // We need to join through addresses table
+    let reportsData = [];
+    if (stats?.address_id) {
+      const { data: rpts } = await sb
+        .from('reports')
+        .select('unit_floor, unit_type, is_verified, leak_status, noise_level, deposit_outcome, elec_billing, rent_amount, submitted_at')
+        .eq('address_id', stats.address_id)
+        .order('submitted_at', { ascending: false });
+      reportsData = rpts ?? [];
+    }
+
+    allFloorReports = reportsData;
 
     document.getElementById('loadingState').style.display = 'none';
 
-    if (error) throw error;
-
-    if (!data || data.total_reports === 0) {
-      // Cold start — show address bar + empty state
-      renderAddrBar(raw, null);
-      document.getElementById('emptyState').style.display   = 'block';
-      document.getElementById('publicSection').style.display = 'block';
+    if (!stats || stats.total_reports === 0) {
+      renderAddrBar(base, null);
+      document.getElementById('emptyState').style.display    = 'block';
     } else {
-      renderAddrBar(raw, data);
-      document.getElementById('publicSection').style.display = 'block';
+      renderAddrBar(base, stats);
+      renderFloorBreakdown(reportsData, floor);
+      document.getElementById('floorSection').style.display  = 'block';
       document.getElementById('statsSection').style.display  = 'block';
-      renderStats(data);
+      renderStats(stats);
     }
   } catch (err) {
     document.getElementById('loadingState').style.display = 'none';
@@ -904,24 +990,261 @@ window.doSearch = async function() {
   }
 };
 
-document.getElementById('searchInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') window.doSearch();
+// ── Autocomplete ─────────────────────────────────────────────
+let acTimer = null;
+let acFocusIndex = -1;
+
+const searchInput = document.getElementById('searchInput');
+const acDropdown  = document.getElementById('acDropdown');
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(acTimer);
+  const val = searchInput.value.trim();
+  if (val.length < 3) { hideAc(); return; }
+  acTimer = setTimeout(() => fetchSuggestions(val), 220);
 });
+
+searchInput.addEventListener('keydown', e => {
+  const items = acDropdown.querySelectorAll('.ac-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    acFocusIndex = Math.min(acFocusIndex + 1, items.length - 1);
+    updateAcFocus(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    acFocusIndex = Math.max(acFocusIndex - 1, -1);
+    updateAcFocus(items);
+  } else if (e.key === 'Enter') {
+    if (acFocusIndex >= 0 && items[acFocusIndex]) {
+      items[acFocusIndex].click();
+    } else {
+      hideAc();
+      window.doSearch();
+    }
+  } else if (e.key === 'Escape') {
+    hideAc();
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) hideAc();
+});
+
+function updateAcFocus(items) {
+  items.forEach((item, i) => {
+    item.classList.toggle('focused', i === acFocusIndex);
+  });
+}
+
+function hideAc() {
+  acDropdown.classList.remove('show');
+  acDropdown.innerHTML = '';
+  acFocusIndex = -1;
+}
+
+async function fetchSuggestions(query) {
+  try {
+    const { data, error } = await sb
+      .from('addresses')
+      .select('normalized_address, id')
+      .ilike('normalized_address', `%${query}%`)
+      .limit(6);
+
+    if (error || !data || data.length === 0) {
+      // Show "no results" hint only if user typed a full-looking address
+      if (query.length >= 6) {
+        acDropdown.innerHTML = `<div class="ac-empty"><i class="ti ti-map-pin-off"></i> 找不到相符地址，可直接查核看看</div>`;
+        acDropdown.classList.add('show');
+      } else {
+        hideAc();
+      }
+      return;
+    }
+
+    // Fetch report counts for these addresses
+    const ids = data.map(d => d.id);
+    const { data: counts } = await sb
+      .from('address_report_stats')
+      .select('address_id, total_reports, verified_reports')
+      .in('address_id', ids);
+
+    const countMap = {};
+    (counts ?? []).forEach(c => { countMap[c.address_id] = c; });
+
+    acDropdown.innerHTML = data.map((row, i) => {
+      const stats = countMap[row.id];
+      const badge = stats?.total_reports > 0
+        ? `<span class="ac-badge">${stats.total_reports} 筆回報</span>`
+        : `<span class="ac-badge" style="background:var(--bg);color:var(--hint);border-color:var(--border)">尚無資料</span>`;
+      return `<div class="ac-item" onclick="selectSuggestion('${row.normalized_address.replace(/'/g, "\\'")}')">
+        <i class="ti ti-map-pin ac-icon"></i>
+        <span class="ac-addr">${highlightMatch(row.normalized_address, query)}</span>
+        ${badge}
+      </div>`;
+    }).join('');
+
+    acFocusIndex = -1;
+    acDropdown.classList.add('show');
+  } catch (err) {
+    console.error('Autocomplete error:', err);
+  }
+}
+
+function highlightMatch(text, query) {
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return text.slice(0, idx)
+    + `<b style="color:var(--blue)">${text.slice(idx, idx + query.length)}</b>`
+    + text.slice(idx + query.length);
+}
+
+window.selectSuggestion = function(address) {
+  searchInput.value = address;
+  hideAc();
+  window.doSearch();
+};
+
+// ── Floor breakdown renderer ──────────────────────────────────
+function renderFloorBreakdown(reports, activeFloor) {
+  const container = document.getElementById('floorBreakdown');
+  const note      = document.getElementById('floorFilterNote');
+  const noteText  = document.getElementById('floorFilterText');
+
+  // Group by floor
+  const groups = {};
+  reports.forEach(r => {
+    const key = r.unit_floor?.trim() || '未填寫樓層';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  });
+
+  const sorted = Object.entries(groups).sort((a, b) => {
+    // Sort numerically where possible
+    const na = parseInt(a[0]) || 9999;
+    const nb = parseInt(b[0]) || 9999;
+    return na - nb;
+  });
+
+  if (sorted.length <= 1) {
+    // Only one floor group — no point showing breakdown
+    document.getElementById('floorSection').style.display = 'none';
+    return;
+  }
+
+  // Show filter note if floor is active
+  if (activeFloor) {
+    note.classList.add('show');
+    noteText.textContent = `篩選中：${activeFloor}（點「清除篩選」看全棟）`;
+  } else {
+    note.classList.remove('show');
+  }
+
+  container.innerHTML = sorted.map(([floor, rpts]) => {
+    const isActive = activeFloor === floor;
+    const verified = rpts.filter(r => r.is_verified).length;
+    const hasLeak  = rpts.filter(r => r.leak_status && r.leak_status !== '從未發生').length;
+    const dispute  = rpts.filter(r => r.deposit_outcome === '爭議性扣款').length;
+    const noisy    = rpts.filter(r => r.noise_level === '經常困擾').length;
+
+    const chips = [];
+    if (hasLeak > 0)  chips.push(`<span class="fchip bad">漏水 ${hasLeak}</span>`);
+    if (dispute > 0)  chips.push(`<span class="fchip warn">押金爭議 ${dispute}</span>`);
+    if (noisy > 0)    chips.push(`<span class="fchip warn">噪音 ${noisy}</span>`);
+    if (chips.length === 0) chips.push(`<span class="fchip ok">無明顯問題</span>`);
+
+    return `<div class="floor-row${isActive?' style=\"border-color:var(--blue);background:var(--blue-bg)\"':''}"
+      onclick="filterByFloor('${floor}')">
+      <div class="floor-row-left">
+        <div class="floor-badge">${floor}</div>
+        <div class="floor-meta">${rpts.length} 筆回報・${verified} 筆驗證</div>
+      </div>
+      <div class="floor-chips">${chips.join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+window.filterByFloor = function(floor) {
+  if (currentFloorFilter === floor) {
+    clearFloorFilter();
+    return;
+  }
+  currentFloorFilter = floor;
+  // Update search input hint
+  document.getElementById('searchInput').value = currentAddress + ' ' + floor;
+  renderFloorBreakdown(allFloorReports, floor);
+  // Re-fetch stats filtered by floor
+  fetchFloorStats(floor);
+};
+
+window.clearFloorFilter = function() {
+  currentFloorFilter = null;
+  document.getElementById('searchInput').value = currentAddress;
+  renderFloorBreakdown(allFloorReports, null);
+  window.doSearch();
+};
+
+async function fetchFloorStats(floor) {
+  try {
+    // Filter reports client-side from cached data
+    const filtered = allFloorReports.filter(r =>
+      (r.unit_floor?.trim() || '未填寫樓層') === floor
+    );
+
+    if (filtered.length === 0) {
+      document.getElementById('statsSection').style.display = 'none';
+      return;
+    }
+
+    // Build a mini stats object from filtered reports
+    const total = filtered.length;
+    const verified = filtered.filter(r => r.is_verified).length;
+    const unverified = total - verified;
+    const leakCount = filtered.filter(r =>
+      r.leak_status && r.leak_status !== '從未發生').length;
+    const noiseQuiet = filtered.filter(r => r.noise_level === '幾乎安靜').length;
+    const noiseSometimes = filtered.filter(r => r.noise_level === '偶爾有').length;
+    const noiseOften = filtered.filter(r => r.noise_level === '經常困擾').length;
+    const deposits = filtered.filter(r => r.deposit_outcome === '爭議性扣款').length;
+    const rents = filtered.map(r => r.rent_amount).filter(Boolean);
+    const avgRent = rents.length ? Math.round(rents.reduce((a,b)=>a+b,0)/rents.length/500)*500 : null;
+
+    // Update addr bar badges
+    document.getElementById('reportBadges').innerHTML = `
+      <span class="vbadge"><i class="ti ti-circle-check"></i> ${verified} 筆租約驗證</span>
+      <span class="ubadge"><i class="ti ti-alert-circle"></i> ${unverified} 筆未驗證</span>
+      <span style="font-size:11px;background:var(--blue-bg);color:var(--blue-txt);border:1px solid var(--blue-bd);padding:3px 9px;border-radius:10px;display:inline-flex;align-items:center;gap:4px">
+        <i class="ti ti-filter"></i> 篩選：${floor}
+      </span>`;
+
+    // Build pseudo stats object and render
+    const pseudoStats = {
+      total_reports: total, verified_reports: verified, unverified_reports: unverified,
+      leak_report_count: leakCount, avg_tenure_months: null,
+      deposit_disputes: deposits, avg_rent: avgRent, min_rent: rents.length?Math.min(...rents):null,
+      max_rent: rents.length?Math.max(...rents):null,
+      hot_water_stable_pct: 0,
+      noise_quiet: noiseQuiet, noise_sometimes: noiseSometimes, noise_often: noiseOften,
+      elec_taipower: filtered.filter(r=>r.elec_billing==='台電計費').length,
+      elec_5: filtered.filter(r=>r.elec_billing==='每度 5 元'||r.elec_billing==='每度5元').length,
+      elec_67: filtered.filter(r=>r.elec_billing==='每度 6–7 元'||r.elec_billing==='每度6–7元').length,
+      elec_8plus: filtered.filter(r=>r.elec_billing==='每度 8 元以上'||r.elec_billing==='每度8元以上').length,
+      privacy_violations: 0, mrt_under5:0, mrt_5to10:0, mrt_over10:0,
+      safe_bright:0, safe_dim:0, safe_unsafe:0,
+    };
+
+    document.getElementById('statsSection').style.display = 'block';
+    renderStats(pseudoStats);
+  } catch(err) {
+    console.error(err);
+  }
+}
 
 // ── Render address bar ───────────────────────────────────────
 function renderAddrBar(address, data) {
   document.getElementById('addrBar').style.display = 'block';
   document.getElementById('dispAddr').textContent = address;
 
-  const meta = document.getElementById('addrMeta');
-  meta.innerHTML = '';
-  // Public data tags (populated from DB if available)
-  if (data?.building_age_years) {
-    meta.innerHTML += `<span class="meta-tag info"><i class="ti ti-building"></i> 屋齡約 ${data.building_age_years} 年</span>`;
-  }
-  if (data?.flood_risk) {
-    meta.innerHTML += `<span class="meta-tag"><i class="ti ti-droplet"></i> ${data.flood_risk}</span>`;
-  }
+
 
   const badges = document.getElementById('reportBadges');
   if (data) {
@@ -932,25 +1255,6 @@ function renderAddrBar(address, data) {
     badges.innerHTML = `<span class="ubadge"><i class="ti ti-database-off"></i> 尚無回報資料</span>`;
   }
 
-  // Public facts card
-  const facts = document.getElementById('publicFacts');
-  facts.innerHTML = '';
-  if (data?.building_age_years) {
-    facts.innerHTML += factRow('neu', 'ti-building', '屋齡', `約 ${data.building_age_years} 年`, 'fv-neu');
-  } else {
-    facts.innerHTML += factRow('neu', 'ti-building', '屋齡', '無資料', 'fv-neu');
-  }
-  const floodClass = data?.flood_risk === '非潛勢區' ? 'ok' : 'neu';
-  const floodValClass = data?.flood_risk === '非潛勢區' ? 'fv-ok' : 'fv-neu';
-  facts.innerHTML += factRow(floodClass, 'ti-droplet', '淹水潛勢', data?.flood_risk ?? '無資料', floodValClass);
-  facts.innerHTML += factRow('neu', 'ti-alert-circle', '火災紀錄', data?.fire_record ?? '無資料', 'fv-neu');
-}
-
-function factRow(cls, icon, label, val, valCls) {
-  return `<div class="fact-row ${cls}">
-    <div class="fl"><i class="ti ${icon}"></i> ${label}</div>
-    <div class="${valCls}">${val}</div>
-  </div>`;
 }
 
 // ── Render stats ─────────────────────────────────────────────
