@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>租查查 — 你搬進去半年後會後悔嗎？</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg:       #f7f6f3;
+      --surface:  #ffffff;
+      --border:   rgba(0,0,0,0.09);
+      --border2:  rgba(0,0,0,0.16);
+      --text:     #1a1a18;
+      --muted:    #6b6b66;
+      --hint:     #a0a09a;
+      --blue:     #2563eb;
+      --blue-bg:  #eff6ff;
+      --blue-bd:  #bfdbfe;
+      --blue-txt: #1d4ed8;
+      --green:    #16a34a;
+      --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
+      --green-txt:#15803d;
+      --amber:    #d97706;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --amber-txt:#b45309;
+      --red:      #dc2626;
+      --red-bg:   #fef2f2;
+      --red-bd:   #fecaca;
+      --red-txt:  #b91c1c;
+      --radius:   10px;
+      --radius-lg:14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:       #111110;
+        --surface:  #1c1c1a;
+        --border:   rgba(255,255,255,0.08);
+        --border2:  rgba(255,255,255,0.14);
+        --text:     #e8e8e2;
+        --muted:    #9a9a92;
+        --hint:     #5a5a54;
+        --blue:     #3b82f6;
+        --blue-bg:  #1a2540;
+        --blue-bd:  #2a3f6a;
+        --blue-txt: #93c5fd;
+        --green:    #22c55e;
+        --green-bg: #14291e;
+        --green-bd: #166534;
+        --green-txt:#86efac;
+        --amber:    #f59e0b;
+        --amber-bg: #2a1f0a;
+        --amber-bd: #78350f;
+        --amber-txt:#fcd34d;
+        --red:      #ef4444;
+        --red-bg:   #2a1010;
+        --red-bd:   #7f1d1d;
+        --red-txt:  #fca5a5;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 9px; height: 9px; background: var(--blue); border-radius: 50%; }
+    .nav-tag {
+      font-size: 12px; color: var(--muted);
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 4px 11px; border-radius: 20px;
+    }
+
+    /* HERO */
+    .hero { max-width: 640px; margin: 0 auto; padding: 44px 20px 28px; text-align: center; }
+    .hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 10px; line-height: 1.35; }
+    .hero p { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.7; }
+    .search-wrap {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .s-icon { padding: 0 14px; display: flex; align-items: center; color: var(--hint); font-size: 19px; }
+    .search-wrap input {
+      flex: 1; padding: 14px 0; font-size: 15px;
+      background: transparent; border: none; outline: none;
+      color: var(--text); font-family: inherit;
+    }
+    .search-wrap input::placeholder { color: var(--hint); }
+    .sbtn {
+      padding: 0 22px; background: var(--blue); color: #fff;
+      font-size: 14px; font-weight: 500; border: none; cursor: pointer;
+      font-family: inherit; transition: background 0.15s;
+    }
+    .sbtn:hover { background: #1d4ed8; }
+    .tpills { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .tpill {
+      font-size: 12px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px 11px; border-radius: 20px;
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* DASH */
+    .dash { max-width: 640px; margin: 0 auto; padding: 0 20px 56px; display: none; }
+
+    /* Loading / empty states */
+    .state-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 40px 20px;
+      text-align: center; margin-bottom: 12px;
+    }
+    .state-card .state-icon { font-size: 32px; color: var(--hint); margin-bottom: 12px; }
+    .state-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+    .state-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ADDR BAR */
+    .addr-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 15px 18px; margin-bottom: 12px;
+    }
+    .addr-main { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+    .addr-hint { font-size: 12px; color: var(--hint); margin-bottom: 8px; }
+    .addr-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .meta-tag {
+      font-size: 12px; padding: 3px 10px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--muted); display: flex; align-items: center; gap: 4px;
+    }
+    .meta-tag.info { background: var(--blue-bg); color: var(--blue-txt); border-color: var(--blue-bd); }
+    .report-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vbadge {
+      font-size: 11px; background: var(--green-bg); color: var(--green-txt);
+      border: 1px solid var(--green-bd); padding: 3px 9px; border-radius: 10px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ubadge {
+      font-size: 11px; background: var(--amber-bg); color: var(--amber-txt);
+      border: 1px solid var(--amber-bd); padding: 3px 9px; border-radius: 10px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* SECTION LABEL */
+    .sec-label {
+      font-size: 11px; font-weight: 500; color: var(--hint);
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; margin-top: 4px;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px; font-weight: 500; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 7px; color: var(--muted);
+    }
+
+    /* FACT ROWS */
+    .fact-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; border-radius: var(--radius); margin-bottom: 7px;
+      font-size: 13px; gap: 10px;
+    }
+    .fact-row:last-child { margin-bottom: 0; }
+    .fact-row.ok  { background: var(--green-bg); border: 1px solid var(--green-bd); }
+    .fact-row.neu { background: var(--bg);       border: 1px solid var(--border); }
+    .fl { display: flex; align-items: center; gap: 7px; color: var(--muted); flex-shrink: 0; }
+    .fv-ok  { font-weight: 500; color: var(--green-txt); text-align: right; }
+    .fv-neu { font-weight: 500; color: var(--text);      text-align: right; }
+
+    /* EXT LINKS */
+    .ext-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: var(--radius);
+      border: 1px solid var(--border); margin-bottom: 7px;
+      font-size: 13px; background: var(--bg); cursor: pointer; transition: background 0.15s;
+      text-decoration: none; color: inherit;
+    }
+    .ext-row:last-child { margin-bottom: 0; }
+    .ext-row:hover { background: var(--surface); border-color: var(--border2); }
+    .ext-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* METRICS */
+    .metric-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 14px; }
+    .mbox { background: var(--bg); border-radius: var(--radius); padding: 11px 13px; }
+    .mlabel { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .mval   { font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .msub   { font-size: 11px; color: var(--hint); margin-top: 2px; }
+
+    /* BARS */
+    .bar-row { margin-bottom: 10px; }
+    .bh { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: var(--muted); }
+    .seg { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--bg); }
+    .bf { height: 6px; }
+
+    /* NOISE GRID */
+    .ncell-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 7px; }
+    .ncell {
+      background: var(--bg); border-radius: var(--radius); padding: 8px;
+      text-align: center; font-size: 12px; border: 1px solid var(--border); color: var(--muted);
+    }
+    .ncell.ok  { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-txt); }
+    .ncell.hi  { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-txt); }
+    .ncell.bad { background: var(--red-bg);   border-color: var(--red-bd);   color: var(--red-txt); }
+    .ncount { font-size: 15px; font-weight: 700; display: block; margin-bottom: 2px; }
+
+    /* DIVIDER */
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* TENURE BAR */
+    .tenure-bar { display: flex; border-radius: var(--radius); overflow: hidden; height: 22px; margin-top: 8px; }
+    .tb-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; }
+
+    /* EXIT TAGS */
+    .exit-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .exit-tag {
+      font-size: 12px; padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .etcount { font-weight: 700; color: var(--text); }
+
+    /* STAT ROWS */
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border);
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .stat-val { font-weight: 500; }
+
+    /* ELEC CHIPS */
+    .elec-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+    .echip {
+      font-size: 12px; padding: 4px 10px; border-radius: 10px;
+      border: 1px solid; display: flex; align-items: center; gap: 4px;
+    }
+    .echip.ok  { background: var(--green-bg); color: var(--green-txt); border-color: var(--green-bd); }
+    .echip.warn{ background: var(--amber-bg); color: var(--amber-txt); border-color: var(--amber-bd); }
+    .echip.bad { background: var(--red-bg);   color: var(--red-txt);   border-color: var(--red-bd); }
+
+    /* ADD BUTTON */
+    .add-btn {
+      width: 100%; padding: 13px;
+      background: transparent; border: 1px solid var(--blue);
+      border-radius: var(--radius); cursor: pointer;
+      font-size: 14px; font-weight: 500; color: var(--blue);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s; font-family: inherit; margin-top: 4px;
+    }
+    .add-btn:hover { background: var(--blue-bg); }
+
+    /* OVERLAY */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.48); z-index: 200;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: var(--radius-lg);
+      width: 100%; max-width: 500px; max-height: 88vh;
+      overflow-y: auto; padding: 20px 22px;
+    }
+    .mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .mhead h2 { font-size: 15px; font-weight: 700; }
+    .xbtn { background: none; border: none; cursor: pointer; font-size: 22px; line-height: 1; color: var(--muted); font-family: inherit; padding: 0 4px; }
+
+    /* STEP PILLS */
+    .step-pills { display: flex; gap: 6px; margin: 10px 0 16px; }
+    .spill {
+      flex: 1; padding: 7px 4px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 11px; text-align: center; color: var(--hint); cursor: pointer; transition: all 0.15s;
+    }
+    .spill.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-txt); font-weight: 500; }
+    .spill.done   { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-txt); }
+
+    /* STEP PANELS */
+    .step-panel { display: none; }
+    .step-panel.show { display: block; }
+
+    /* FORM */
+    .fsec { margin-bottom: 16px; }
+    .flabel { font-size: 13px; font-weight: 500; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .fnote  { font-size: 11px; color: var(--hint); margin-bottom: 8px; line-height: 1.5; }
+    .opts  { display: grid; grid-template-columns: repeat(2,1fr); gap: 5px; }
+    .opts3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+    .opt {
+      padding: 8px 10px; border: 1px solid var(--border2); border-radius: var(--radius);
+      background: transparent; cursor: pointer; font-size: 12px; text-align: left;
+      color: var(--text); transition: all 0.15s; font-family: inherit; line-height: 1.3;
+    }
+    .opt:hover { background: var(--bg); }
+    .opt.on      { background: var(--blue-bg);  border-color: var(--blue);  color: var(--blue-txt); }
+    .opt.on.bad  { background: var(--red-bg);   border-color: var(--red);   color: var(--red-txt); }
+    .opt.on.warn { background: var(--amber-bg); border-color: var(--amber); color: var(--amber-txt); }
+    .eopt {
+      padding: 6px 11px; border: 1px solid var(--border2); border-radius: 20px;
+      background: transparent; cursor: pointer; font-size: 12px;
+      color: var(--muted); transition: all 0.15s; font-family: inherit;
+    }
+    .eopt:hover { background: var(--bg); }
+    .eopt.on { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-txt); }
+    .exit-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+    .unit-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .unit-pill {
+      padding: 7px 13px; border: 1px solid var(--border2); border-radius: 20px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--muted); transition: all 0.15s; font-family: inherit;
+    }
+    .unit-pill:hover { background: var(--bg); }
+    .unit-pill.on { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-txt); }
+    .inline-input {
+      width: 100%; padding: 9px 12px; background: var(--bg);
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      font-size: 13px; color: var(--text); outline: none; font-family: inherit;
+    }
+    .inline-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+    .slider-row input[type=range] { flex: 1; }
+    .sval { font-size: 14px; font-weight: 500; min-width: 52px; text-align: right; }
+
+    /* VERIFY */
+    .verify-toggle { display: flex; gap: 7px; margin-bottom: 9px; }
+    .vtbtn {
+      flex: 1; padding: 10px 8px; border: 1px solid var(--border2); border-radius: var(--radius);
+      background: transparent; cursor: pointer; font-size: 12px; text-align: center;
+      color: var(--muted); transition: all 0.15s; font-family: inherit; line-height: 1.5;
+    }
+    .vtbtn:hover { background: var(--bg); }
+    .vtbtn.sv { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-txt); }
+    .vtbtn.su { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-txt); }
+    .notice-box {
+      border-radius: var(--radius); padding: 10px 13px; font-size: 12px;
+      line-height: 1.6; display: none; margin-bottom: 10px;
+    }
+    .notice-box.warn { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber-txt); }
+    .notice-box.info { background: var(--blue-bg);  border: 1px solid var(--blue-bd);  color: var(--blue-txt); }
+    .upload-area {
+      border: 1px dashed var(--border2); border-radius: var(--radius);
+      padding: 14px; text-align: center; font-size: 13px; color: var(--muted);
+      cursor: pointer; transition: background 0.15s; display: none; margin-top: 6px;
+    }
+    .upload-area:hover { background: var(--bg); }
+
+    /* NAV BTNS */
+    .nav-btns { display: flex; gap: 8px; margin-top: 16px; }
+    .nbtn {
+      flex: 1; padding: 11px; border-radius: var(--radius);
+      border: 1px solid var(--border2); background: transparent; cursor: pointer;
+      font-size: 13px; font-weight: 500; font-family: inherit; color: var(--muted); transition: background 0.15s;
+    }
+    .nbtn:hover { background: var(--bg); }
+    .nbtn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .nbtn.primary:hover { background: #1d4ed8; }
+    .nbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* SUCCESS */
+    .success { text-align: center; padding: 20px 0; display: none; }
+    .sico { font-size: 40px; color: var(--green); margin-bottom: 10px; }
+
+    /* ERROR TOAST */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1a1a18; color: #fff; padding: 12px 20px;
+      border-radius: var(--radius); font-size: 13px; z-index: 999;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo"><div class="logo-dot"></div>租查查</div>
+  <div class="nav-tag"><i class="ti ti-shield-check"></i> 防洗版・結構化回報</div>
+</nav>
+
+<div class="hero" id="heroSection">
+  <h1>你搬進去半年後<br>會後悔嗎？</h1>
+  <p>不顯示星級，只呈現可查核的事實統計<br>讓下一位租客少後悔一次</p>
+  <div class="search-wrap">
+    <div class="s-icon"><i class="ti ti-map-pin"></i></div>
+    <input type="text" id="searchInput" placeholder="輸入地址，例如：新北市三重區文化路一段88號" />
+    <button class="sbtn" id="searchBtn" onclick="doSearch()">查核</button>
+  </div>
+  <div class="tpills">
+    <div class="tpill"><i class="ti ti-file-certificate"></i> 可選驗證租約</div>
+    <div class="tpill"><i class="ti ti-chart-bar"></i> 結構化選題，難以造假</div>
+    <div class="tpill"><i class="ti ti-eye-off"></i> 完全匿名</div>
+  </div>
+</div>
+
+<div class="dash" id="dashboard">
+
+  <!-- Loading state -->
+  <div class="state-card" id="loadingState">
+    <div class="state-icon"><i class="ti ti-loader-2"></i></div>
+    <h3>查詢中…</h3>
+    <p>正在從資料庫撈取此地址的回報資料</p>
+  </div>
+
+  <!-- Empty state (address not in DB yet) -->
+  <div class="state-card" id="emptyState" style="display:none">
+    <div class="state-icon"><i class="ti ti-database-off"></i></div>
+    <h3>這個地址還沒有回報資料</h3>
+    <p>成為第一個回報的租客，<br>幫助未來的人做出更好的決定。</p>
+  </div>
+
+  <!-- Address bar -->
+  <div class="addr-bar" id="addrBar" style="display:none">
+    <div class="addr-main" id="dispAddr">—</div>
+    <div class="addr-hint">若為公寓，回報時請自行標注幾樓幾室</div>
+    <div class="addr-meta" id="addrMeta"></div>
+    <div class="report-row" id="reportBadges"></div>
+  </div>
+
+  <!-- Public data -->
+  <div id="publicSection" style="display:none">
+    <div class="sec-label">公開事實查核</div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-database"></i> 基本資訊與公開資料</div>
+      <div id="publicFacts"></div>
+      <div style="font-size:11px;color:var(--hint);margin-top:10px;line-height:1.5">
+        <i class="ti ti-info-circle"></i> 屋齡來自建物謄本登記年份；淹水資料來自各縣市政府。資料可能有誤差，以現場查核為準。
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-receipt-2"></i> 租金行情（前往外部平台查詢）</div>
+      <div style="font-size:12px;color:var(--hint);margin-bottom:10px">本平台不儲存房仲資料，請前往各平台查詢最新租金。</div>
+      <a class="ext-row" href="https://rent.sinyi.com.tw/" target="_blank">
+        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#C41E3A"></div><div><div style="font-weight:500;font-size:13px">信義房屋・租屋</div><div style="font-size:11px;color:var(--hint)">rent.sinyi.com.tw</div></div></div>
+        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
+      </a>
+      <a class="ext-row" href="https://www.yungching.com.tw/rent" target="_blank">
+        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#E8890C"></div><div><div style="font-weight:500;font-size:13px">永慶房屋・租屋</div><div style="font-size:11px;color:var(--hint)">yungching.com.tw/rent</div></div></div>
+        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
+      </a>
+      <a class="ext-row" href="https://www.591.com.tw/" target="_blank">
+        <div style="display:flex;align-items:center;gap:9px"><div class="ext-dot" style="background:#2563eb"></div><div><div style="font-weight:500;font-size:13px">591 租屋網</div><div style="font-size:11px;color:var(--hint)">591.com.tw</div></div></div>
+        <div style="font-size:12px;color:var(--hint);display:flex;align-items:center;gap:4px"><i class="ti ti-external-link"></i></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats section -->
+  <div id="statsSection" style="display:none">
+    <div class="sec-label">租客體驗統計（過去 36 個月）</div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-home"></i> 居住基本狀況</div>
+      <div class="metric-grid" id="metricGrid"></div>
+      <div id="barSection"></div>
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px">居住時長分佈</div>
+      <div class="tenure-bar" id="tenureBar"></div>
+      <div style="font-size:13px;font-weight:500;color:var(--muted);margin-top:12px;margin-bottom:4px">退租原因（已離開者）</div>
+      <div class="exit-list" id="exitList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-coins"></i> 費用與押金</div>
+      <div class="stat-row"><div class="stat-label"><i class="ti ti-bolt"></i> 電費計算方式</div><div></div></div>
+      <div class="elec-chips" id="elecChips"></div>
+      <div id="costStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-elevator"></i> 設施</div>
+      <div id="facilityStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-map-pin"></i> 地理與通勤</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:4px">捷運站步行時間</div>
+      <div class="ncell-grid" id="mrtGrid"></div>
+      <div class="divider"></div>
+      <div id="commuteStats"></div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="openModal()">
+    <i class="ti ti-plus"></i> 新增我的租屋體驗回報
+  </button>
+
+</div>
+
+<!-- OVERLAY FORM -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox">
+    <div id="formView">
+      <div class="mhead"><h2>新增租屋體驗回報</h2><button class="xbtn" onclick="closeModal()">×</button></div>
+      <div class="step-pills">
+        <div class="spill active" id="sp0" onclick="goStep(0)">1 基本資訊</div>
+        <div class="spill" id="sp1" onclick="goStep(1)">2 費用隱私</div>
+        <div class="spill" id="sp2" onclick="goStep(2)">3 設施通勤</div>
+        <div class="spill" id="sp3" onclick="goStep(3)">4 驗證送出</div>
+      </div>
+
+      <!-- Step 0 -->
+      <div class="step-panel show" id="step0">
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-home"></i> 物業類型</div>
+          <div class="unit-row" id="q-type">
+            <button class="unit-pill" onclick="pickUnit(this)">整層住家</button>
+            <button class="unit-pill" onclick="pickUnit(this)">獨立套房</button>
+            <button class="unit-pill" onclick="pickUnit(this)">分租套房</button>
+            <button class="unit-pill" onclick="pickUnit(this)">雅房</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-stairs"></i> 幾樓幾室（選填，公寓用）</div>
+          <input class="inline-input" type="text" id="unitFloor" placeholder="例如：3 樓、5F-2">
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-brand-appgallery"></i> 從哪個平台租的</div>
+          <div class="opts" id="q-src">
+            <button class="opt" onclick="pick('q-src',this)">591 租屋網</button>
+            <button class="opt" onclick="pick('q-src',this)">信義房屋</button>
+            <button class="opt" onclick="pick('q-src',this)">永慶房屋</button>
+            <button class="opt" onclick="pick('q-src',this)">樂屋網</button>
+            <button class="opt" onclick="pick('q-src',this)">好租網</button>
+            <button class="opt" onclick="pick('q-src',this)">親友介紹 / 直接</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-calendar"></i> 居住時間</div>
+          <div class="opts" id="q-tenure">
+            <button class="opt" onclick="pickTenure(this)">6 個月以下</button>
+            <button class="opt" onclick="pickTenure(this)">6–12 個月</button>
+            <button class="opt" onclick="pickTenure(this)">1–2 年</button>
+            <button class="opt" onclick="pickTenure(this)">2–3 年</button>
+            <button class="opt" onclick="pickTenure(this)">3 年以上</button>
+            <button class="opt" onclick="pickTenure(this)">目前仍在住</button>
+          </div>
+        </div>
+        <div class="fsec" id="exitSec" style="display:none">
+          <div class="flabel"><i class="ti ti-door-exit"></i> 退租原因（可多選）</div>
+          <div class="exit-opts" id="exitOpts">
+            <button class="eopt" onclick="this.classList.toggle('on')">換地方住</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">工作地點改變</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">房租太高</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">維修問題未解決</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">噪音困擾</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">房東態度問題</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">租約到期不續</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">買房了</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">其他個人因素</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-droplet"></i> 漏水 / 滲水</div>
+          <div class="opts" id="q-leak">
+            <button class="opt" onclick="pick('q-leak',this)">從未發生</button>
+            <button class="opt warn" onclick="pick('q-leak',this,'warn')">發生過 1 次</button>
+            <button class="opt bad" onclick="pick('q-leak',this,'bad')">多次發生</button>
+            <button class="opt bad" onclick="pick('q-leak',this,'bad')">嚴重且未修</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-temperature"></i> 熱水穩定度</div>
+          <div class="opts" id="q-hot">
+            <button class="opt" onclick="pick('q-hot',this)">一直穩定</button>
+            <button class="opt warn" onclick="pick('q-hot',this,'warn')">偶爾異常</button>
+            <button class="opt bad" onclick="pick('q-hot',this,'bad')">經常異常</button>
+            <button class="opt bad" onclick="pick('q-hot',this,'bad')">幾乎沒熱水</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-volume"></i> 隔音 / 鄰居噪音</div>
+          <div class="opts3" id="q-noise">
+            <button class="opt" onclick="pick('q-noise',this)">幾乎安靜</button>
+            <button class="opt warn" onclick="pick('q-noise',this,'warn')">偶爾有</button>
+            <button class="opt bad" onclick="pick('q-noise',this,'bad')">經常困擾</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-tool"></i> 修繕回應速度</div>
+          <div class="opts" id="q-repair">
+            <button class="opt" onclick="pick('q-repair',this)">24 小時內</button>
+            <button class="opt" onclick="pick('q-repair',this)">3–7 天</button>
+            <button class="opt warn" onclick="pick('q-repair',this,'warn')">超過 1 週</button>
+            <button class="opt bad" onclick="pick('q-repair',this,'bad')">不處理 / 失聯</button>
+          </div>
+        </div>
+        <div class="nav-btns"><button class="nbtn primary" onclick="goStep(1)">下一步 <i class="ti ti-arrow-right"></i></button></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-panel" id="step1">
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-bolt"></i> 電費計算方式</div>
+          <div class="opts" id="q-elec">
+            <button class="opt" onclick="pick('q-elec',this)">台電計費</button>
+            <button class="opt warn" onclick="pick('q-elec',this,'warn')">每度 5 元</button>
+            <button class="opt warn" onclick="pick('q-elec',this,'warn')">每度 6–7 元</button>
+            <button class="opt bad" onclick="pick('q-elec',this,'bad')">每度 8 元以上</button>
+            <button class="opt" onclick="pick('q-elec',this)">包含在租金內</button>
+            <button class="opt" onclick="pick('q-elec',this)">不清楚</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-droplet"></i> 水費計算方式</div>
+          <div class="opts3" id="q-water">
+            <button class="opt" onclick="pick('q-water',this)">台水計費</button>
+            <button class="opt warn" onclick="pick('q-water',this,'warn')">房東自訂</button>
+            <button class="opt" onclick="pick('q-water',this)">包含在租金</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-lock"></i> 押金結果</div>
+          <div class="opts3" id="q-deposit">
+            <button class="opt" onclick="pick('q-deposit',this)">退租全退</button>
+            <button class="opt warn" onclick="pick('q-deposit',this,'warn')">合理扣款</button>
+            <button class="opt bad" onclick="pick('q-deposit',this,'bad')">爭議性扣款</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-key"></i> 房東是否持有鑰匙</div>
+          <div class="opts3" id="q-key">
+            <button class="opt" onclick="pick('q-key',this)">不知道</button>
+            <button class="opt warn" onclick="pick('q-key',this,'warn')">有，通知才入</button>
+            <button class="opt bad" onclick="pick('q-key',this,'bad')">有，曾未通知入內</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-coins"></i> 實際月租金（選填）</div>
+          <div class="fnote">僅更新統計區間，不顯示個別金額</div>
+          <div class="slider-row">
+            <input type="range" min="5000" max="60000" step="500" value="12000" id="rentSlider"
+              oninput="document.getElementById('rentOut').textContent='NT$'+Number(this.value).toLocaleString()">
+            <span class="sval" id="rentOut">NT$12,000</span>
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="nbtn" onclick="goStep(0)"><i class="ti ti-arrow-left"></i> 上一步</button>
+          <button class="nbtn primary" onclick="goStep(2)">下一步 <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-panel" id="step2">
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-elevator"></i> 電梯</div>
+          <div class="opts3" id="q-lift">
+            <button class="opt" onclick="pick('q-lift',this)">有，正常</button>
+            <button class="opt warn" onclick="pick('q-lift',this,'warn')">有，偶爾故障</button>
+            <button class="opt" onclick="pick('q-lift',this)">無電梯</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-clock"></i> 電梯等待時間</div>
+          <div class="opts3" id="q-liftwait">
+            <button class="opt" onclick="pick('q-liftwait',this)">很短（&lt;30秒）</button>
+            <button class="opt" onclick="pick('q-liftwait',this)">尚可</button>
+            <button class="opt warn" onclick="pick('q-liftwait',this,'warn')">等很久</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-wifi"></i> 網路品質</div>
+          <div class="opts" id="q-net">
+            <button class="opt" onclick="pick('q-net',this)">穩定順暢</button>
+            <button class="opt warn" onclick="pick('q-net',this,'warn')">偶爾斷線</button>
+            <button class="opt bad" onclick="pick('q-net',this,'bad')">經常不穩</button>
+            <button class="opt" onclick="pick('q-net',this)">需自費申裝</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-trash"></i> 垃圾處理</div>
+          <div class="opts3" id="q-trash">
+            <button class="opt" onclick="pick('q-trash',this)">統一代收</button>
+            <button class="opt warn" onclick="pick('q-trash',this,'warn')">自行追垃圾車</button>
+            <button class="opt bad" onclick="pick('q-trash',this,'bad')">公共區域常亂</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-train"></i> 捷運站步行時間</div>
+          <div class="opts3" id="q-mrt">
+            <button class="opt" onclick="pick('q-mrt',this)">5 分鐘內</button>
+            <button class="opt" onclick="pick('q-mrt',this)">5–10 分鐘</button>
+            <button class="opt warn" onclick="pick('q-mrt',this,'warn')">10 分以上</button>
+            <button class="opt" onclick="pick('q-mrt',this)" style="grid-column:span 3">無捷運，靠公車</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-bus"></i> 公車班次</div>
+          <div class="opts3" id="q-bus">
+            <button class="opt" onclick="pick('q-bus',this)">班次頻繁</button>
+            <button class="opt warn" onclick="pick('q-bus',this,'warn')">班次稀少</button>
+            <button class="opt" onclick="pick('q-bus',this)">無公車</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-moon"></i> 半夜回家安全感</div>
+          <div class="opts3" id="q-safety">
+            <button class="opt" onclick="pick('q-safety',this)">安全明亮</button>
+            <button class="opt warn" onclick="pick('q-safety',this,'warn')">尚可偏暗</button>
+            <button class="opt bad" onclick="pick('q-safety',this,'bad')">昏暗不安全</button>
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="nbtn" onclick="goStep(1)"><i class="ti ti-arrow-left"></i> 上一步</button>
+          <button class="nbtn primary" onclick="goStep(3)">下一步 <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-panel" id="step3">
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-shield"></i> 租約驗證（選填）</div>
+          <div class="fnote">未驗證仍可送出，但會標示「未驗證」供其他使用者參考。</div>
+          <div class="verify-toggle">
+            <button class="vtbtn" id="btnV" onclick="setV(true)">
+              <i class="ti ti-circle-check"></i><br>上傳租約驗證<br><span style="font-size:11px;opacity:0.8">較高可信度</span>
+            </button>
+            <button class="vtbtn" id="btnNV" onclick="setV(false)">
+              <i class="ti ti-circle-dashed"></i><br>不上傳直接送出<br><span style="font-size:11px;opacity:0.8">標示「未驗證」</span>
+            </button>
+          </div>
+          <div class="notice-box warn" id="noticeUnv"><i class="ti ti-alert-circle"></i> 您的回報將被標示「未驗證」，其他使用者看得到此標示。</div>
+          <div class="notice-box info" id="noticePriv">
+            <i class="ti ti-eye-off"></i> 上傳前請先遮蔽以下個資（手機拍後塗黑即可）：<br>
+            • 租客姓名、身分證字號<br>• 房東姓名、電話<br>• 月租金（若不想公開）<br>
+            <span style="font-size:11px;opacity:0.8">系統僅讀取地址與租期，其他欄位不會被儲存。</span>
+          </div>
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('leaseFile').click()">
+            <i class="ti ti-file-text" style="font-size:22px;color:var(--hint)"></i>
+            <div style="margin-top:6px;font-size:13px">點擊上傳租約（PDF 或圖片）</div>
+            <div style="font-size:11px;color:var(--hint);margin-top:3px">請先遮蔽個資再上傳</div>
+          </div>
+          <input type="file" id="leaseFile" accept=".pdf,.jpg,.png" style="display:none" onchange="handleUpload(this)">
+        </div>
+        <div class="nav-btns">
+          <button class="nbtn" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> 上一步</button>
+          <button class="nbtn primary" id="submitBtn" onclick="handleSubmit()"><i class="ti ti-send"></i> 送出回報</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="success" id="successView">
+      <div class="sico"><i class="ti ti-circle-check"></i></div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">感謝你的回報</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px" id="successMsg">—</div>
+      <button class="nbtn primary" onclick="closeModal()" style="width:auto;padding:10px 32px">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// ── Supabase config ──────────────────────────────────────────
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL      = 'https://jrbyunkphukdgkihyswd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpyYnl1bmtwaHVrZGdraWh5c3dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNDE5NzIsImV4cCI6MjA5NTgxNzk3Mn0.YWOojhl7qcJ1R1fYNV_gPR4Dwg4yU-DLtOJnMK60TJo';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ── State ────────────────────────────────────────────────────
+let currentAddress = '';
+let vChoice = null;
+let leaseFile = null;
+let currentReportId = null;
+
+// ── Toast ────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Search ───────────────────────────────────────────────────
+window.doSearch = async function() {
+  const raw = document.getElementById('searchInput').value.trim();
+  if (!raw) return;
+  currentAddress = raw;
+
+  const dash = document.getElementById('dashboard');
+  dash.style.display = 'block';
+  dash.scrollIntoView({ behavior: 'smooth' });
+
+  // Show loading, hide others
+  document.getElementById('loadingState').style.display = 'block';
+  document.getElementById('emptyState').style.display   = 'none';
+  document.getElementById('addrBar').style.display      = 'none';
+  document.getElementById('publicSection').style.display= 'none';
+  document.getElementById('statsSection').style.display = 'none';
+
+  try {
+    const { data, error } = await sb
+      .from('address_report_stats')
+      .select('*')
+      .eq('normalized_address', raw)
+      .maybeSingle();
+
+    document.getElementById('loadingState').style.display = 'none';
+
+    if (error) throw error;
+
+    if (!data || data.total_reports === 0) {
+      // Cold start — show address bar + empty state
+      renderAddrBar(raw, null);
+      document.getElementById('emptyState').style.display   = 'block';
+      document.getElementById('publicSection').style.display = 'block';
+    } else {
+      renderAddrBar(raw, data);
+      document.getElementById('publicSection').style.display = 'block';
+      document.getElementById('statsSection').style.display  = 'block';
+      renderStats(data);
+    }
+  } catch (err) {
+    document.getElementById('loadingState').style.display = 'none';
+    showToast('查詢失敗，請稍後再試');
+    console.error(err);
+  }
+};
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') window.doSearch();
+});
+
+// ── Render address bar ───────────────────────────────────────
+function renderAddrBar(address, data) {
+  document.getElementById('addrBar').style.display = 'block';
+  document.getElementById('dispAddr').textContent = address;
+
+  const meta = document.getElementById('addrMeta');
+  meta.innerHTML = '';
+  // Public data tags (populated from DB if available)
+  if (data?.building_age_years) {
+    meta.innerHTML += `<span class="meta-tag info"><i class="ti ti-building"></i> 屋齡約 ${data.building_age_years} 年</span>`;
+  }
+  if (data?.flood_risk) {
+    meta.innerHTML += `<span class="meta-tag"><i class="ti ti-droplet"></i> ${data.flood_risk}</span>`;
+  }
+
+  const badges = document.getElementById('reportBadges');
+  if (data) {
+    badges.innerHTML = `
+      <span class="vbadge"><i class="ti ti-circle-check"></i> ${data.verified_reports} 筆租約驗證</span>
+      <span class="ubadge"><i class="ti ti-alert-circle"></i> ${data.unverified_reports} 筆未驗證</span>`;
+  } else {
+    badges.innerHTML = `<span class="ubadge"><i class="ti ti-database-off"></i> 尚無回報資料</span>`;
+  }
+
+  // Public facts card
+  const facts = document.getElementById('publicFacts');
+  facts.innerHTML = '';
+  if (data?.building_age_years) {
+    facts.innerHTML += factRow('neu', 'ti-building', '屋齡', `約 ${data.building_age_years} 年`, 'fv-neu');
+  } else {
+    facts.innerHTML += factRow('neu', 'ti-building', '屋齡', '無資料', 'fv-neu');
+  }
+  const floodClass = data?.flood_risk === '非潛勢區' ? 'ok' : 'neu';
+  const floodValClass = data?.flood_risk === '非潛勢區' ? 'fv-ok' : 'fv-neu';
+  facts.innerHTML += factRow(floodClass, 'ti-droplet', '淹水潛勢', data?.flood_risk ?? '無資料', floodValClass);
+  facts.innerHTML += factRow('neu', 'ti-alert-circle', '火災紀錄', data?.fire_record ?? '無資料', 'fv-neu');
+}
+
+function factRow(cls, icon, label, val, valCls) {
+  return `<div class="fact-row ${cls}">
+    <div class="fl"><i class="ti ${icon}"></i> ${label}</div>
+    <div class="${valCls}">${val}</div>
+  </div>`;
+}
+
+// ── Render stats ─────────────────────────────────────────────
+function renderStats(d) {
+  // Metric grid
+  document.getElementById('metricGrid').innerHTML = `
+    <div class="mbox">
+      <div class="mlabel">漏水回報</div>
+      <div class="mval" style="color:${d.leak_report_count>0?'var(--red)':'var(--green)'}">${d.leak_report_count} <span style="font-size:13px;font-weight:400;color:var(--hint)">筆</span></div>
+      <div class="msub">過去 36 個月</div>
+    </div>
+    <div class="mbox">
+      <div class="mlabel">平均居住時間</div>
+      <div class="mval">${d.avg_tenure_months ?? '—'} <span style="font-size:13px;font-weight:400;color:var(--hint)">個月</span></div>
+      <div class="msub">所有回報</div>
+    </div>
+    <div class="mbox">
+      <div class="mlabel">押金爭議</div>
+      <div class="mval" style="color:${d.deposit_disputes>0?'var(--amber)':'var(--green)'}">${d.deposit_disputes} <span style="font-size:13px;font-weight:400;color:var(--hint)">筆</span></div>
+      <div class="msub">共 ${d.total_reports} 筆回報</div>
+    </div>
+    <div class="mbox">
+      <div class="mlabel">平均租金</div>
+      <div class="mval">${d.avg_rent ? 'NT$'+Number(d.avg_rent).toLocaleString() : '—'}</div>
+      <div class="msub">${d.min_rent?'NT$'+Number(d.min_rent).toLocaleString():''} – ${d.max_rent?'NT$'+Number(d.max_rent).toLocaleString():''}</div>
+    </div>`;
+
+  // Bars
+  const hw = d.hot_water_stable_pct ?? 0;
+  document.getElementById('barSection').innerHTML = `
+    <div class="bar-row">
+      <div class="bh"><span>熱水穩定度</span><span style="color:var(--hint)">穩定 <b style="color:var(--green)">${hw}%</b> / 異常 ${100-hw}%</span></div>
+      <div class="seg"><div class="bf" style="width:${hw}%;background:var(--green)"></div><div class="bf" style="width:${100-hw}%;background:var(--amber)"></div></div>
+    </div>
+    <div>
+      <div class="bh" style="margin-bottom:0"><span>隔音 / 鄰居噪音</span></div>
+      <div class="ncell-grid">
+        <div class="ncell"><span class="ncount">${d.noise_quiet??0}</span>幾乎安靜</div>
+        <div class="ncell hi"><span class="ncount">${d.noise_sometimes??0}</span>偶爾噪音</div>
+        <div class="ncell bad"><span class="ncount">${d.noise_often??0}</span>經常困擾</div>
+      </div>
+    </div>`;
+
+  // Tenure bar
+  const t = d.total_reports || 1;
+  // We don't have breakdown by tenure from the view, show placeholder
+  document.getElementById('tenureBar').innerHTML = `
+    <div class="tb-seg" style="flex:1;background:var(--green-bg);color:var(--green-txt)">資料累積中</div>`;
+
+  // Exit list
+  document.getElementById('exitList').innerHTML =
+    '<div style="font-size:12px;color:var(--hint)">退租原因將在回報累積後顯示</div>';
+
+  // Elec chips
+  const ec = document.getElementById('elecChips');
+  ec.innerHTML = '';
+  if (d.elec_taipower > 0) ec.innerHTML += `<div class="echip ok"><i class="ti ti-check"></i> 台電計費 (${d.elec_taipower})</div>`;
+  if (d.elec_5 > 0)        ec.innerHTML += `<div class="echip warn">每度 5 元 (${d.elec_5})</div>`;
+  if (d.elec_67 > 0)       ec.innerHTML += `<div class="echip warn">每度 6–7 元 (${d.elec_67})</div>`;
+  if (d.elec_8plus > 0)    ec.innerHTML += `<div class="echip bad">每度 8+ 元 (${d.elec_8plus})</div>`;
+  if (!d.elec_taipower && !d.elec_5 && !d.elec_67 && !d.elec_8plus)
+    ec.innerHTML = '<div style="font-size:12px;color:var(--hint)">尚無資料</div>';
+
+  // Cost stats
+  document.getElementById('costStats').innerHTML = `
+    <div class="stat-row"><div class="stat-label"><i class="ti ti-lock"></i> 押金爭議</div><div class="stat-val" style="color:${d.deposit_disputes>0?'var(--amber)':'var(--green)'}">${d.deposit_disputes} / ${d.total_reports} 筆</div></div>
+    <div class="stat-row"><div class="stat-label"><i class="ti ti-door-enter"></i> 未通知進入</div><div class="stat-val" style="color:${d.privacy_violations>0?'var(--red)':'var(--green)'}">${d.privacy_violations??0} 筆回報</div></div>`;
+
+  // Facility stats
+  document.getElementById('facilityStats').innerHTML = `
+    <div class="stat-row"><div class="stat-label"><i class="ti ti-wifi"></i> 網路</div><div class="stat-val">資料累積中</div></div>
+    <div class="stat-row"><div class="stat-label"><i class="ti ti-trash"></i> 垃圾處理</div><div class="stat-val">資料累積中</div></div>`;
+
+  // MRT grid
+  document.getElementById('mrtGrid').innerHTML = `
+    <div class="ncell ok"><span class="ncount">${d.mrt_under5??0}</span>5 分內</div>
+    <div class="ncell hi"><span class="ncount">${d.mrt_5to10??0}</span>5–10 分</div>
+    <div class="ncell"><span class="ncount">${d.mrt_over10??0}</span>10 分以上</div>`;
+
+  // Commute stats
+  document.getElementById('commuteStats').innerHTML = `
+    <div class="stat-row"><div class="stat-label"><i class="ti ti-moon"></i> 半夜安全感</div>
+      <div class="stat-val">明亮 ${d.safe_bright??0} / 偏暗 ${d.safe_dim??0} / 不安全 ${d.safe_unsafe??0}</div></div>`;
+}
+
+// ── Modal ────────────────────────────────────────────────────
+window.openModal = function() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('modalBox').scrollTop = 0;
+};
+window.closeModal = function() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('formView').style.display = 'block';
+  document.getElementById('successView').style.display = 'none';
+  goStep(0);
+  setV(null);
+  leaseFile = null;
+};
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) window.closeModal();
+});
+
+window.goStep = function(n) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('step'+i).className = 'step-panel' + (i===n?' show':'');
+    const sp = document.getElementById('sp'+i);
+    sp.className = 'spill' + (i<n?' done': i===n?' active':'');
+  }
+  document.getElementById('modalBox').scrollTop = 0;
+};
+
+window.pick = function(group, btn, type) {
+  document.querySelectorAll('#'+group+' .opt').forEach(b => b.classList.remove('on','bad','warn'));
+  btn.classList.add('on');
+  if (type==='bad')  btn.classList.add('bad');
+  if (type==='warn') btn.classList.add('warn');
+};
+window.pickUnit = function(btn) {
+  document.querySelectorAll('#q-type .unit-pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+};
+window.pickTenure = function(btn) {
+  document.querySelectorAll('#q-tenure .opt').forEach(b => b.classList.remove('on','bad','warn'));
+  btn.classList.add('on');
+  document.getElementById('exitSec').style.display =
+    btn.textContent.trim() === '目前仍在住' ? 'none' : 'block';
+};
+
+window.setV = function(v) {
+  vChoice = v;
+  document.getElementById('btnV').className  = 'vtbtn' + (v===true  ? ' sv' : '');
+  document.getElementById('btnNV').className = 'vtbtn' + (v===false ? ' su' : '');
+  document.getElementById('noticeUnv').style.display  = v===false ? 'block' : 'none';
+  document.getElementById('noticePriv').style.display = v===true  ? 'block' : 'none';
+  document.getElementById('uploadArea').style.display = v===true  ? 'block' : 'none';
+};
+
+window.handleUpload = function(inp) {
+  if (inp.files && inp.files[0]) {
+    leaseFile = inp.files[0];
+    document.getElementById('uploadArea').innerHTML =
+      `<i class="ti ti-circle-check" style="font-size:22px;color:var(--green)"></i>
+       <div style="margin-top:6px;font-size:13px;color:var(--green-txt)">${leaseFile.name} 已選取</div>`;
+  }
+};
+
+// ── Collect form data ────────────────────────────────────────
+function collectFormData() {
+  const sel = (group) => {
+    const el = document.querySelector('#'+group+' .opt.on');
+    return el ? el.textContent.trim() : null;
+  };
+  const exitReasons = Array.from(
+    document.querySelectorAll('#exitOpts .eopt.on')
+  ).map(b => b.textContent.trim());
+
+  return {
+    unitType:        document.querySelector('#q-type .unit-pill.on')?.textContent.trim() ?? null,
+    unitFloor:       document.getElementById('unitFloor').value.trim() || null,
+    sourcePlatform:  sel('q-src'),
+    tenureRange:     sel('q-tenure'),
+    exitReasons,
+    leakStatus:      sel('q-leak'),
+    hotWater:        sel('q-hot'),
+    noiseLevel:      sel('q-noise'),
+    repairSpeed:     sel('q-repair'),
+    elecBilling:     sel('q-elec'),
+    waterBilling:    sel('q-water'),
+    depositOutcome:  sel('q-deposit'),
+    keyPrivacy:      sel('q-key'),
+    rentAmount:      Number(document.getElementById('rentSlider').value) || null,
+    elevatorStatus:  sel('q-lift'),
+    liftWait:        sel('q-liftwait'),
+    wifiQuality:     sel('q-net'),
+    trashHandling:   sel('q-trash'),
+    mrtWalkTime:     sel('q-mrt'),
+    busFrequency:    sel('q-bus'),
+    nightSafety:     sel('q-safety'),
+    wantsVerification: vChoice === true,
+  };
+}
+
+// ── Submit ───────────────────────────────────────────────────
+window.handleSubmit = async function() {
+  if (!currentAddress) { showToast('請先搜尋地址'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '送出中…';
+
+  try {
+    const formData = collectFormData();
+
+    // Call Edge Function
+    const res = await fetch(
+      `${SUPABASE_URL}/functions/v1/submit-report`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: currentAddress, formData }),
+      }
+    );
+    const json = await res.json();
+
+    if (!res.ok) {
+      if (json.error === 'duplicate') throw new Error('您今天已回報過此地址，每個裝置每天限一筆。');
+      throw new Error(json.message ?? '送出失敗，請稍後再試');
+    }
+
+    currentReportId = json.reportId;
+
+    // Upload lease if needed
+    let verifyStatus = null;
+    if (json.needsLeaseUpload && leaseFile) {
+      btn.textContent = '上傳租約中…';
+      const ext = leaseFile.name.split('.').pop() ?? 'jpg';
+      const filePath = `${currentReportId}/${Date.now()}.${ext}`;
+
+      const { error: upErr } = await sb.storage
+        .from('leases')
+        .upload(filePath, leaseFile, { contentType: leaseFile.type });
+
+      if (upErr) throw new Error('租約上傳失敗: ' + upErr.message);
+
+      btn.textContent = 'AI 驗證中…';
+      const vRes = await fetch(
+        `${SUPABASE_URL}/functions/v1/verify-lease`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reportId: currentReportId, filePath }),
+        }
+      );
+      const vJson = await vRes.json();
+      verifyStatus = vJson.status;
+    }
+
+    // Show success
+    const msgs = {
+      null:        '您的回報已匿名納入統計。每一筆真實資料，都讓下一位租客少後悔一次。',
+      matched:     '租約驗證通過！您的回報已標示為「已驗證」。感謝貢獻真實資料。',
+      mismatch:    '租約地址與回報地址不符，已標示為「未驗證」。感謝您的回報。',
+      unreadable:  '租約無法辨識，已標示為「未驗證」。感謝您的回報。',
+    };
+    document.getElementById('successMsg').textContent = msgs[verifyStatus] ?? msgs[null];
+    document.getElementById('formView').style.display   = 'none';
+    document.getElementById('successView').style.display = 'block';
+
+    // Refresh stats
+    window.doSearch();
+
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-send"></i> 送出回報';
+  }
+};
+</script>
+
+</body>
+</html>
