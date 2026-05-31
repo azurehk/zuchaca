@@ -36,6 +36,13 @@
       --radius:   10px;
       --radius-lg:14px;
     }
+
+    @media (prefers-color-scheme: dark) {
+      #site-logo .logo-bg   { fill: #0f172a; }
+      #site-logo .logo-door { fill: #0f172a; }
+      #site-logo .logo-lens { stroke: #3b82f6; }
+      #site-logo .logo-handle { stroke: #3b82f6; }
+    }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg:       #111110;
@@ -434,7 +441,18 @@
 <body>
 
 <nav class="nav">
-  <div class="logo"><div class="logo-dot"></div>租查查</div>
+  <div class="logo">
+    <svg id="site-logo" width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="64" height="64" rx="14" fill="#2563eb" class="logo-bg"/>
+      <polygon points="13,31 32,15 51,31" fill="white"/>
+      <rect x="19" y="29" width="26" height="19" rx="2" fill="white" opacity="0.95"/>
+      <rect x="27" y="35" width="10" height="13" rx="2" class="logo-door"/>
+      <circle cx="47" cy="42" r="8" class="logo-bg"/>
+      <circle cx="47" cy="42" r="5" fill="none" stroke="white" stroke-width="2.2" class="logo-lens"/>
+      <line x1="51" y1="46" x2="55" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" class="logo-handle"/>
+    </svg>
+    租查查
+  </div>
   <div style="display:flex;align-items:center;gap:8px">
     <div class="nav-tag"><i class="ti ti-shield-check"></i> 防洗版・結構化回報</div>
     <a href="https://patreon.com/u120101255?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink"
