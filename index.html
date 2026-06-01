@@ -889,7 +889,21 @@
             <button class="eopt" onclick="this.classList.toggle('on')">房東拒絕修繕要求自費</button>
             <button class="eopt" onclick="this.classList.toggle('on')">押金被不明原因扣除</button>
             <button class="eopt" onclick="this.classList.toggle('on')">租約條款不合理但拒絕修改</button>
+            <button class="eopt" id="otherDisputeBtn" onclick="toggleOtherDispute(this)">其他（請描述）</button>
             <button class="eopt" onclick="this.classList.toggle('on')">以上皆無</button>
+          </div>
+          <div id="otherDisputeBox" style="display:none;margin-top:10px">
+            <div style="font-size:11px;color:var(--amber-txt);background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:var(--radius);padding:9px 12px;margin-bottom:8px;line-height:1.6">
+              <i class="ti ti-alert-circle"></i> <b>免責聲明：</b>請只描述客觀發生的事實，勿出現辱罵、人身攻擊或不實指控。本平台保留移除違規內容的權利，回報者需自負法律責任。
+            </div>
+            <textarea id="otherDisputeText"
+              placeholder="請用一句話描述發生了什麼事（例如：房東要求搬出時自行粉刷牆壁）"
+              maxlength="100"
+              oninput="updateOtherCount(this)"
+              style="width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;color:var(--text);outline:none;font-family:inherit;resize:none;height:72px;line-height:1.5"></textarea>
+            <div style="font-size:11px;color:var(--hint);text-align:right;margin-top:4px">
+              <span id="otherDisputeCount">0</span> / 100 字
+            </div>
           </div>
         </div>
         <div class="nav-btns">
@@ -1487,6 +1501,21 @@ window.goStep = function(n) {
   document.getElementById('modalBox').scrollTop = 0;
 };
 
+window.toggleOtherDispute = function(btn) {
+  btn.classList.toggle('on');
+  const box = document.getElementById('otherDisputeBox');
+  box.style.display = btn.classList.contains('on') ? 'block' : 'none';
+  if (!btn.classList.contains('on')) {
+    document.getElementById('otherDisputeText').value = '';
+    document.getElementById('otherDisputeCount').textContent = '0';
+  }
+};
+
+window.updateOtherCount = function(el) {
+  // Strip any potentially abusive content warning — just update count
+  document.getElementById('otherDisputeCount').textContent = el.value.length;
+};
+
 window.pick = function(group, btn, type) {
   document.querySelectorAll('#'+group+' .opt').forEach(b => b.classList.remove('on','bad','warn'));
   btn.classList.add('on');
@@ -1557,7 +1586,22 @@ function collectFormData() {
     trafficNoise:    sel('q-traffic'),
     residentType:    sel('q-residents'),
     transparency:    sel('q-transparency'),
-    disputeEvents:   Array.from(document.querySelectorAll('#q-disputes .eopt.on')).map(b=>b.textContent.trim()).filter(t=>t!=='以上皆無'),
+    disputeEvents:   (()=>{
+      const selected = Array.from(document.querySelectorAll('#q-disputes .eopt.on'))
+        .map(b => b.textContent.trim())
+        .filter(t => t !== '以上皆無' && t !== '其他（請描述）');
+      const otherText = document.getElementById('otherDisputeText')?.value.trim();
+      if (otherText && otherText.length > 0) {
+        // Replace abusive words with XXX instead of blocking
+        const blocked = ['白痴','垃圾','他媽','幹','混蛋','死你','賤','操你','靠北','幹你'];
+        let cleaned = otherText;
+        blocked.forEach(w => {
+          cleaned = cleaned.split(w).join('XXX');
+        });
+        selected.push('其他：' + cleaned);
+      }
+      return selected;
+    })(),
     wantsVerification: vChoice === true,
   };
 }
