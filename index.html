@@ -1460,6 +1460,178 @@ function renderStats(d, rawReports=[]) {
       + disputeHtml;
   }
 }
+
+// ── Modal ────────────────────────────────────────────────────
+window.openModal = function() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('modalBox').scrollTop = 0;
+};
+window.closeModal = function() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('formView').style.display = 'block';
+  document.getElementById('successView').style.display = 'none';
+  goStep(0);
+  setV(null);
+  leaseFile = null;
+};
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) window.closeModal();
+});
+
+window.goStep = function(n) {
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('step'+i).className = 'step-panel' + (i===n?' show':'');
+    const sp = document.getElementById('sp'+i);
+    sp.className = 'spill' + (i<n?' done': i===n?' active':'');
+  }
+  document.getElementById('modalBox').scrollTop = 0;
+};
+
+window.pick = function(group, btn, type) {
+  document.querySelectorAll('#'+group+' .opt').forEach(b => b.classList.remove('on','bad','warn'));
+  btn.classList.add('on');
+  if (type==='bad')  btn.classList.add('bad');
+  if (type==='warn') btn.classList.add('warn');
+};
+window.pickUnit = function(btn) {
+  document.querySelectorAll('#q-type .unit-pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+};
+window.pickTenure = function(btn) {
+  document.querySelectorAll('#q-tenure .opt').forEach(b => b.classList.remove('on','bad','warn'));
+  btn.classList.add('on');
+  document.getElementById('exitSec').style.display =
+    btn.textContent.trim() === '目前仍在住' ? 'none' : 'block';
+};
+
+window.setV = function(v) {
+  vChoice = v;
+  document.getElementById('btnV').className  = 'vtbtn' + (v===true  ? ' sv' : '');
+  document.getElementById('btnNV').className = 'vtbtn' + (v===false ? ' su' : '');
+  document.getElementById('noticeUnv').style.display  = v===false ? 'block' : 'none';
+  document.getElementById('noticePriv').style.display = v===true  ? 'block' : 'none';
+  document.getElementById('uploadArea').style.display = v===true  ? 'block' : 'none';
+};
+
+window.handleUpload = function(inp) {
+  if (inp.files && inp.files[0]) {
+    leaseFile = inp.files[0];
+    document.getElementById('uploadArea').innerHTML =
+      '<i class="ti ti-circle-check" style="font-size:22px;color:var(--green)"></i>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--green-txt)">' + leaseFile.name + ' 已選取</div>';
+  }
+};
+
+// ── Collect form data ────────────────────────────────────────
+function collectFormData() {
+  const sel = (group) => {
+    const el = document.querySelector('#'+group+' .opt.on');
+    return el ? el.textContent.trim() : null;
+  };
+  const exitReasons = Array.from(
+    document.querySelectorAll('#exitOpts .eopt.on')
+  ).map(b => b.textContent.trim());
+
+  return {
+    unitType:        document.querySelector('#q-type .unit-pill.on')?.textContent.trim() ?? null,
+    unitFloor:       document.getElementById('unitFloor').value.trim() || null,
+    sourcePlatform:  sel('q-src'),
+    tenureRange:     sel('q-tenure'),
+    exitReasons,
+    leakStatus:      sel('q-leak'),
+    hotWater:        sel('q-hot'),
+    noiseLevel:      sel('q-noise'),
+    repairSpeed:     sel('q-repair'),
+    elecBilling:     sel('q-elec'),
+    waterBilling:    sel('q-water'),
+    depositOutcome:  sel('q-deposit'),
+    keyPrivacy:      sel('q-key'),
+    rentAmount:      Number(document.getElementById('rentSlider').value) || null,
+    elevatorStatus:  sel('q-lift'),
+    liftWait:        sel('q-liftwait'),
+    wifiQuality:     sel('q-net'),
+    trashHandling:   sel('q-trash'),
+    mrtWalkTime:     sel('q-mrt'),
+    busFrequency:    sel('q-bus'),
+    nightSafety:     sel('q-safety'),
+    trafficNoise:    sel('q-traffic'),
+    residentType:    sel('q-residents'),
+    transparency:    sel('q-transparency'),
+    disputeEvents:   Array.from(document.querySelectorAll('#q-disputes .eopt.on')).map(b=>b.textContent.trim()).filter(t=>t!=='以上皆無'),
+    wantsVerification: vChoice === true,
+  };
+}
+
+// ── Submit ───────────────────────────────────────────────────
+window.handleSubmit = async function() {
+  if (!currentAddress) { showToast('請先搜尋地址'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '送出中…';
+
+  try {
+    const formData = collectFormData();
+
+    const res = await fetch(
+      SUPABASE_URL + '/functions/v1/submit-report',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: currentAddress, formData }),
+      }
+    );
+    const json = await res.json();
+
+    if (!res.ok) {
+      if (json.error === 'duplicate') throw new Error('您今天已回報過此地址，每個裝置每天限一筆。');
+      throw new Error(json.message ?? '送出失敗，請稍後再試');
+    }
+
+    let verifyStatus = null;
+    if (json.needsLeaseUpload && leaseFile) {
+      btn.textContent = '上傳租約中…';
+      const ext = leaseFile.name.split('.').pop() ?? 'jpg';
+      const filePath = json.reportId + '/' + Date.now() + '.' + ext;
+
+      const { error: upErr } = await sb.storage
+        .from('leases')
+        .upload(filePath, leaseFile, { contentType: leaseFile.type });
+
+      if (upErr) throw new Error('租約上傳失敗: ' + upErr.message);
+
+      btn.textContent = 'AI 驗證中…';
+      const vRes = await fetch(
+        SUPABASE_URL + '/functions/v1/verify-lease',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reportId: json.reportId, filePath }),
+        }
+      );
+      const vJson = await vRes.json();
+      verifyStatus = vJson.status;
+    }
+
+    const msgs = {
+      'null':        '您的回報已匿名納入統計。每一筆真實資料，都讓下一位租客少後悔一次。',
+      'matched':     '租約驗證通過！您的回報已標示為「已驗證」。感謝貢獻真實資料。',
+      'mismatch':    '租約地址與回報地址不符，已標示為「未驗證」。感謝您的回報。',
+      'unreadable':  '租約無法辨識，已標示為「未驗證」。感謝您的回報。',
+    };
+    document.getElementById('successMsg').textContent = msgs[verifyStatus] ?? msgs['null'];
+    document.getElementById('formView').style.display   = 'none';
+    document.getElementById('successView').style.display = 'block';
+
+    window.doSearch();
+
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-send"></i> 送出回報';
+  }
+};
 </script>
 
 <footer class="footer">
