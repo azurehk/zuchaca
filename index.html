@@ -621,6 +621,8 @@
     </div>
   </div>
 
+  <div class="card" id="envCard" style="display:none"></div>
+
   <button class="add-btn" onclick="openModal()">
     <i class="ti ti-plus"></i> 新增我的租屋體驗回報
   </button>
@@ -636,7 +638,8 @@
         <div class="spill active" id="sp0" onclick="goStep(0)">1 基本資訊</div>
         <div class="spill" id="sp1" onclick="goStep(1)">2 費用隱私</div>
         <div class="spill" id="sp2" onclick="goStep(2)">3 設施通勤</div>
-        <div class="spill" id="sp3" onclick="goStep(3)">4 驗證送出</div>
+        <div class="spill" id="sp3" onclick="goStep(3)">4 環境房東</div>
+        <div class="spill" id="sp4" onclick="goStep(4)">5 驗證送出</div>
       </div>
 
       <!-- Step 0 -->
@@ -846,8 +849,57 @@
         </div>
       </div>
 
-      <!-- Step 3 -->
+      <!-- Step 3: Environment & Landlord -->
       <div class="step-panel" id="step3">
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-car"></i> 車聲 / 交通噪音</div>
+          <div class="opts" id="q-traffic">
+            <button class="opt" onclick="pick('q-traffic',this)">幾乎沒有</button>
+            <button class="opt warn" onclick="pick('q-traffic',this,'warn')">偶爾有（尖峰時段）</button>
+            <button class="opt bad" onclick="pick('q-traffic',this,'bad')">經常有</button>
+            <button class="opt bad" onclick="pick('q-traffic',this,'bad')">很嚴重（主幹道旁）</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-users"></i> 住戶組成</div>
+          <div class="opts" id="q-residents">
+            <button class="opt" onclick="pick('q-residents',this)">上班族為主</button>
+            <button class="opt" onclick="pick('q-residents',this)">學生為主</button>
+            <button class="opt" onclick="pick('q-residents',this)">家庭為主</button>
+            <button class="opt" onclick="pick('q-residents',this)">混合</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-file-description"></i> 簽約前透明度</div>
+          <div class="fnote">房東在看房、簽約前是否主動說清楚所有費用與規定？</div>
+          <div class="opts3" id="q-transparency">
+            <button class="opt" onclick="pick('q-transparency',this)">完全透明</button>
+            <button class="opt warn" onclick="pick('q-transparency',this,'warn')">部分透明，要問才說</button>
+            <button class="opt bad" onclick="pick('q-transparency',this,'bad')">不透明，事後才知道</button>
+          </div>
+        </div>
+        <div class="fsec">
+          <div class="flabel"><i class="ti ti-alert-triangle"></i> 租約期間爭議事件（可多選）</div>
+          <div class="fnote">勾選曾經發生過的，沒有就不用選。這些是事實紀錄，不是評分。</div>
+          <div class="exit-opts" id="q-disputes">
+            <button class="eopt" onclick="this.classList.toggle('on')">電費突然調漲，未事先告知</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">要求分攤公共電費</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">新增之前未談的規定或費用</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">租金突然調漲且通知太短</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">房東拒絕修繕要求自費</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">押金被不明原因扣除</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">租約條款不合理但拒絕修改</button>
+            <button class="eopt" onclick="this.classList.toggle('on')">以上皆無</button>
+          </div>
+        </div>
+        <div class="nav-btns">
+          <button class="nbtn" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> 上一步</button>
+          <button class="nbtn primary" onclick="goStep(4)">下一步 <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-panel" id="step4">
         <div class="fsec">
           <div class="flabel"><i class="ti ti-shield"></i> 租約驗證（選填）</div>
           <div class="fnote">未驗證仍可送出，但會標示「未驗證」供其他使用者參考。</div>
@@ -873,7 +925,7 @@
           <input type="file" id="leaseFile" accept=".pdf,.jpg,.png" style="display:none" onchange="handleUpload(this)">
         </div>
         <div class="nav-btns">
-          <button class="nbtn" onclick="goStep(2)"><i class="ti ti-arrow-left"></i> 上一步</button>
+          <button class="nbtn" onclick="goStep(3)"><i class="ti ti-arrow-left"></i> 上一步</button>
           <button class="nbtn primary" id="submitBtn" onclick="handleSubmit()"><i class="ti ti-send"></i> 送出回報</button>
         </div>
       </div>
@@ -963,7 +1015,7 @@ window.doSearch = async function() {
     if (stats?.address_id) {
       const { data: rpts } = await sb
         .from('reports')
-        .select('unit_floor, unit_type, is_verified, leak_status, noise_level, deposit_outcome, elec_billing, rent_amount, submitted_at')
+        .select('unit_floor, unit_type, is_verified, leak_status, noise_level, deposit_outcome, elec_billing, rent_amount, traffic_noise, resident_type, contract_transparency, dispute_events, submitted_at')
         .eq('address_id', stats.address_id)
         .order('submitted_at', { ascending: false });
       reportsData = rpts ?? [];
@@ -981,7 +1033,8 @@ window.doSearch = async function() {
       renderFloorBreakdown(reportsData, floor);
       document.getElementById('floorSection').style.display  = 'block';
       document.getElementById('statsSection').style.display  = 'block';
-      renderStats(stats);
+      document.getElementById('envCard').style.display = 'block';
+      renderStats(stats, reportsData);
     }
   } catch (err) {
     document.getElementById('loadingState').style.display = 'none';
@@ -1233,7 +1286,8 @@ async function fetchFloorStats(floor) {
     };
 
     document.getElementById('statsSection').style.display = 'block';
-    renderStats(pseudoStats);
+    document.getElementById('envCard').style.display = 'block';
+    renderStats(pseudoStats, filtered);
   } catch(err) {
     console.error(err);
   }
@@ -1258,7 +1312,8 @@ function renderAddrBar(address, data) {
 }
 
 // ── Render stats ─────────────────────────────────────────────
-function renderStats(d) {
+function renderStats(d, rawReports=[]) {
+  d._raw = rawReports; // attach for env card
   // Metric grid
   document.getElementById('metricGrid').innerHTML = `
     <div class="mbox">
@@ -1338,196 +1393,70 @@ function renderStats(d) {
   document.getElementById('commuteStats').innerHTML = `
     <div class="stat-row"><div class="stat-label"><i class="ti ti-moon"></i> 半夜安全感</div>
       <div class="stat-val">明亮 ${d.safe_bright??0} / 偏暗 ${d.safe_dim??0} / 不安全 ${d.safe_unsafe??0}</div></div>`;
-}
 
-// ── Modal ────────────────────────────────────────────────────
-window.openModal = function() {
-  document.getElementById('overlay').classList.add('open');
-  document.getElementById('modalBox').scrollTop = 0;
-};
-window.closeModal = function() {
-  document.getElementById('overlay').classList.remove('open');
-  document.getElementById('formView').style.display = 'block';
-  document.getElementById('successView').style.display = 'none';
-  goStep(0);
-  setV(null);
-  leaseFile = null;
-};
-document.getElementById('overlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('overlay')) window.closeModal();
-});
 
-window.goStep = function(n) {
-  for (let i = 0; i < 4; i++) {
-    document.getElementById('step'+i).className = 'step-panel' + (i===n?' show':'');
-    const sp = document.getElementById('sp'+i);
-    sp.className = 'spill' + (i<n?' done': i===n?' active':'');
-  }
-  document.getElementById('modalBox').scrollTop = 0;
-};
+  // ── Environment & landlord card ──
+  const envCard = document.getElementById('envCard');
+  if (envCard && rawReports && rawReports.length > 0) {
+    const rpts = rawReports;
 
-window.pick = function(group, btn, type) {
-  document.querySelectorAll('#'+group+' .opt').forEach(b => b.classList.remove('on','bad','warn'));
-  btn.classList.add('on');
-  if (type==='bad')  btn.classList.add('bad');
-  if (type==='warn') btn.classList.add('warn');
-};
-window.pickUnit = function(btn) {
-  document.querySelectorAll('#q-type .unit-pill').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-};
-window.pickTenure = function(btn) {
-  document.querySelectorAll('#q-tenure .opt').forEach(b => b.classList.remove('on','bad','warn'));
-  btn.classList.add('on');
-  document.getElementById('exitSec').style.display =
-    btn.textContent.trim() === '目前仍在住' ? 'none' : 'block';
-};
+    // Traffic noise
+    const tNone  = rpts.filter(r => r.traffic_noise === '幾乎沒有').length;
+    const tOcc   = rpts.filter(r => r.traffic_noise === '偶爾有（尖峰時段）').length;
+    const tOften = rpts.filter(r => r.traffic_noise === '經常有').length;
+    const tBad   = rpts.filter(r => r.traffic_noise === '很嚴重（主幹道旁）').length;
 
-window.setV = function(v) {
-  vChoice = v;
-  document.getElementById('btnV').className  = 'vtbtn' + (v===true  ? ' sv' : '');
-  document.getElementById('btnNV').className = 'vtbtn' + (v===false ? ' su' : '');
-  document.getElementById('noticeUnv').style.display  = v===false ? 'block' : 'none';
-  document.getElementById('noticePriv').style.display = v===true  ? 'block' : 'none';
-  document.getElementById('uploadArea').style.display = v===true  ? 'block' : 'none';
-};
+    // Transparency
+    const trFull = rpts.filter(r => r.contract_transparency === '完全透明').length;
+    const trPart = rpts.filter(r => r.contract_transparency === '部分透明，要問才說').length;
+    const trNo   = rpts.filter(r => r.contract_transparency === '不透明，事後才知道').length;
 
-window.handleUpload = function(inp) {
-  if (inp.files && inp.files[0]) {
-    leaseFile = inp.files[0];
-    document.getElementById('uploadArea').innerHTML =
-      `<i class="ti ti-circle-check" style="font-size:22px;color:var(--green)"></i>
-       <div style="margin-top:6px;font-size:13px;color:var(--green-txt)">${leaseFile.name} 已選取</div>`;
-  }
-};
+    // Disputes
+    const allDisputes = rpts.flatMap(r => r.dispute_events || []);
+    const disputeCounts = {};
+    allDisputes.forEach(ev => { disputeCounts[ev] = (disputeCounts[ev] || 0) + 1; });
+    const sortedDisputes = Object.entries(disputeCounts).sort((a, b) => b[1] - a[1]);
 
-// ── Collect form data ────────────────────────────────────────
-function collectFormData() {
-  const sel = (group) => {
-    const el = document.querySelector('#'+group+' .opt.on');
-    return el ? el.textContent.trim() : null;
-  };
-  const exitReasons = Array.from(
-    document.querySelectorAll('#exitOpts .eopt.on')
-  ).map(b => b.textContent.trim());
+    // Resident type
+    const resTypes = {};
+    rpts.forEach(r => { if (r.resident_type) resTypes[r.resident_type] = (resTypes[r.resident_type] || 0) + 1; });
+    const topRes = Object.entries(resTypes).sort((a, b) => b[1] - a[1])[0];
 
-  return {
-    unitType:        document.querySelector('#q-type .unit-pill.on')?.textContent.trim() ?? null,
-    unitFloor:       document.getElementById('unitFloor').value.trim() || null,
-    sourcePlatform:  sel('q-src'),
-    tenureRange:     sel('q-tenure'),
-    exitReasons,
-    leakStatus:      sel('q-leak'),
-    hotWater:        sel('q-hot'),
-    noiseLevel:      sel('q-noise'),
-    repairSpeed:     sel('q-repair'),
-    elecBilling:     sel('q-elec'),
-    waterBilling:    sel('q-water'),
-    depositOutcome:  sel('q-deposit'),
-    keyPrivacy:      sel('q-key'),
-    rentAmount:      Number(document.getElementById('rentSlider').value) || null,
-    elevatorStatus:  sel('q-lift'),
-    liftWait:        sel('q-liftwait'),
-    wifiQuality:     sel('q-net'),
-    trashHandling:   sel('q-trash'),
-    mrtWalkTime:     sel('q-mrt'),
-    busFrequency:    sel('q-bus'),
-    nightSafety:     sel('q-safety'),
-    wantsVerification: vChoice === true,
-  };
-}
+    // Build HTML with string concatenation (avoid nested template literal issues)
+    let elecHtml = '';
+    if (trFull > 0) elecHtml += '<div class="echip ok"><i class="ti ti-check"></i> 完全透明 (' + trFull + ')</div>';
+    if (trPart > 0) elecHtml += '<div class="echip warn">部分透明 (' + trPart + ')</div>';
+    if (trNo   > 0) elecHtml += '<div class="echip bad">不透明 (' + trNo + ')</div>';
+    if (trFull + trPart + trNo === 0) elecHtml = '<div style="font-size:12px;color:var(--hint)">尚無資料</div>';
 
-// ── Submit ───────────────────────────────────────────────────
-window.handleSubmit = async function() {
-  if (!currentAddress) { showToast('請先搜尋地址'); return; }
-
-  const btn = document.getElementById('submitBtn');
-  btn.disabled = true;
-  btn.textContent = '送出中…';
-
-  try {
-    const formData = collectFormData();
-
-    // Call Edge Function
-    const res = await fetch(
-      `${SUPABASE_URL}/functions/v1/submit-report`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address: currentAddress, formData }),
-      }
-    );
-    const json = await res.json();
-
-    if (!res.ok) {
-      if (json.error === 'duplicate') throw new Error('您今天已回報過此地址，每個裝置每天限一筆。');
-      throw new Error(json.message ?? '送出失敗，請稍後再試');
+    let disputeHtml = '';
+    if (sortedDisputes.length === 0) {
+      disputeHtml = '<div style="font-size:12px;color:var(--hint)">尚無爭議回報</div>';
+    } else {
+      sortedDisputes.forEach(function(pair) {
+        const evt = pair[0]; const cnt = pair[1];
+        const col = cnt >= 2 ? 'var(--red)' : 'var(--amber)';
+        disputeHtml += '<div class="stat-row">'
+          + '<div class="stat-label" style="font-size:12px">' + evt + '</div>'
+          + '<div class="stat-val" style="color:' + col + ';white-space:nowrap">' + cnt + ' 筆</div>'
+          + '</div>';
+      });
     }
 
-    currentReportId = json.reportId;
-
-    // Upload lease if needed
-    let verifyStatus = null;
-    if (json.needsLeaseUpload && leaseFile) {
-      btn.textContent = '上傳租約中…';
-      const ext = leaseFile.name.split('.').pop() ?? 'jpg';
-      const filePath = `${currentReportId}/${Date.now()}.${ext}`;
-
-      const { error: upErr } = await sb.storage
-        .from('leases')
-        .upload(filePath, leaseFile, { contentType: leaseFile.type });
-
-      if (upErr) throw new Error('租約上傳失敗: ' + upErr.message);
-
-      btn.textContent = 'AI 驗證中…';
-      const vRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/verify-lease`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reportId: currentReportId, filePath }),
-        }
-      );
-      const vJson = await vRes.json();
-      verifyStatus = vJson.status;
-    }
-
-    // Show success
-    const msgs = {
-      null:        '您的回報已匿名納入統計。每一筆真實資料，都讓下一位租客少後悔一次。',
-      matched:     '租約驗證通過！您的回報已標示為「已驗證」。感謝貢獻真實資料。',
-      mismatch:    '租約地址與回報地址不符，已標示為「未驗證」。感謝您的回報。',
-      unreadable:  '租約無法辨識，已標示為「未驗證」。感謝您的回報。',
-    };
-    document.getElementById('successMsg').textContent = msgs[verifyStatus] ?? msgs[null];
-    document.getElementById('formView').style.display   = 'none';
-    document.getElementById('successView').style.display = 'block';
-
-    // Refresh stats
-    window.doSearch();
-
-  } catch (err) {
-    showToast(err.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="ti ti-send"></i> 送出回報';
+    envCard.innerHTML =
+      '<div class="card-title"><i class="ti ti-car"></i> 環境與房東透明度</div>'
+      + '<div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px">車聲 / 交通噪音</div>'
+      + '<div class="ncell-grid" style="margin-bottom:14px">'
+        + '<div class="ncell ok"><span class="ncount">' + tNone + '</span>幾乎沒有</div>'
+        + '<div class="ncell hi"><span class="ncount">' + (tOcc + tOften) + '</span>偶爾/經常</div>'
+        + '<div class="ncell bad"><span class="ncount">' + tBad + '</span>很嚴重</div>'
+      + '</div>'
+      + '<div class="stat-row"><div class="stat-label"><i class="ti ti-users"></i> 住戶組成</div>'
+        + '<div class="stat-val">' + (topRes ? topRes[0] + ' (' + topRes[1] + '筆)' : '尚無資料') + '</div></div>'
+      + '<div class="divider"></div>'
+      + '<div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px">簽約前透明度</div>'
+      + '<div class="elec-chips" style="margin-bottom:12px">' + elecHtml + '</div>'
+      + '<div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px">租約期間爭議事件</div>'
+      + disputeHtml;
   }
-};
-</script>
-
-<footer class="footer">
-  <div class="support-card">
-    <div class="heart-icon"><i class="ti ti-heart"></i></div>
-    <h3>喜歡租查查嗎？</h3>
-    <p>這個平台由一個人獨立開發與維護。<br>
-    你的支持能幫助我持續改善資料品質、新增功能，<br>
-    讓更多租客做出更好的決定。</p>
-    <a href="https://patreon.com/u120101255?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink"
-       target="_blank" class="patreon-big">
-      <i class="ti ti-heart"></i> 在 Patreon 支持我
-    </a>
-  </div>
-</footer>
-
-</body>
-</html>
+}
